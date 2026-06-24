@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CXAi Executive Performance Hub</title>
+    <!-- Tailwind CSS for rapid structural layout utility -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#2563eb',       // Signature CXAi Royal Blue
+                            cyan: '#06b6d4',       // Electric Cyan Accent
+                            deepNavy: '#040814',   // Ultra-deep dark mode backdrop
+                            cardDark: '#0a1024',   // High-end glassmorphic card base (dark)
+                            lightBg: '#f3f4f6',    // Soft light gray background canvas
+                        }
+                    },
+                    boxShadow: {
+                        'premium-light': '0 4px 6px -1px rgba(0,0,0,0.02), 0 20px 40px -15px rgba(15,23,42,0.08)',
+                        'premium-dark': '0 4px 6px -1px rgba(0,0,0,0.1), 0 20px 50px -12px rgba(0,0,0,0.8)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js for rendering responsive visual graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+            transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Tech Geometric Dot Grid Pattern overlay */
+        .tech-grid {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .light .tech-grid {
+            background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* High-fidelity 3D Glassmorphic Beveling, Glowing Shadows & Interactive Depth */
+        .card-3d {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Dark Mode: Layered plate depth with prominent glow and hover state expansions */
+        .dark .card-3d {
+            background: linear-gradient(135deg, rgba(10, 16, 36, 0.8) 0%, rgba(4, 8, 20, 0.95) 100%);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.15); /* Light-catcher top edge */
+            border-left: 1.5px solid rgba(255, 255, 255, 0.08); /* Light-catcher left edge */
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.2),
+                0 25px 50px -15px rgba(0, 0, 0, 0.85),
+                0 0 15px 1px rgba(37, 99, 235, 0.08),  /* Soft semi-glow base */
+                inset 0 1px 1px 0 rgba(255, 255, 255, 0.08),
+                inset 0 -1px 3px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .dark .card-3d:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-top-color: rgba(6, 182, 212, 0.5);
+            border-left-color: rgba(37, 99, 235, 0.4);
+            box-shadow: 
+                0 15px 30px -5px rgba(0, 0, 0, 0.4),
+                0 35px 65px -15px rgba(0, 0, 0, 0.95),
+                0 0 30px 2px rgba(6, 182, 212, 0.35), /* Prominent cyan glow hover */
+                0 0 50px 5px rgba(37, 99, 235, 0.15), /* Ambient blue hover glow */
+                inset 0 1px 2px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        /* Light Mode: Elegant card-3d styling with softer, colored glass highlights */
+        .light .card-3d {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.98) 100%);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.95);
+            border-left: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 
+                0 4px 6px -1px rgba(15, 23, 42, 0.01),
+                0 20px 45px -15px rgba(15, 23, 42, 0.08),
+                0 0 12px 1px rgba(37, 99, 235, 0.04), /* Soft light semi-glow */
+                inset 0 1.5px 0px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .light .card-3d:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-color: rgba(37, 99, 235, 0.25);
+            border-top-color: rgba(37, 99, 235, 0.4);
+            border-left-color: rgba(37, 99, 235, 0.3);
+            box-shadow: 
+                0 15px 30px -5px rgba(15, 23, 42, 0.04),
+                0 35px 60px -20px rgba(37, 99, 235, 0.15),
+                0 0 25px 2px rgba(6, 182, 212, 0.2), /* Beautiful refractive color-glow */
+                inset 0 1.5px 0px 0 rgba(255, 255, 255, 1);
+        }
+
+        /* Custom Scrollbar aesthetics */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .light ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-brand-lightBg text-slate-800 dark:bg-brand-deepNavy dark:text-slate-100 min-h-screen relative overflow-x-hidden p-4 md:p-6 lg:p-8 tech-grid">
+
+    <!-- ================= PROMINENT BACKDROP GLOW COORDINATES ================= -->
+    <!-- These generate the deep volumetric background depth inspired by image_dc7f9d.jpg -->
+    <div class="absolute top-[2%] left-[-15%] w-[800px] h-[800px] bg-brand-blue/30 dark:bg-brand-blue/12 rounded-full blur-[250px] pointer-events-none z-0"></div>
+    <div class="absolute top-[40%] right-[-10%] w-[900px] h-[900px] bg-brand-cyan/30 dark:bg-brand-cyan/10 rounded-full blur-[200px] pointer-events-none z-0"></div>
+    <div class="absolute bottom-[5%] left-[10%] w-[750px] h-[750px] bg-indigo-600/10 dark:bg-indigo-600/8 rounded-full blur-[160px] pointer-events-none z-0"></div>
+
+    <div class="max-w-[1600px] mx-auto space-y-8 relative z-10">
+        
+        <!-- ================= TOP HEADER SECTION ================= -->
+        <header class="flex flex-col md:flex-row justify-between items-center bg-white/70 dark:bg-brand-cardDark/40 backdrop-blur-md p-5 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 shadow-sm gap-4">
+            <div class="flex items-center space-x-4">
+                <!-- Updated CXAi Logo with dynamic switching ID -->
+                <img id="cxai-logo" src="https://cxai.com/wp-content/uploads/2024/04/White-Logo-Mark-with-Text-1.png" alt="CXAi Logo" class="h-9 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/120x35/2563eb/ffffff?text=CXAi';">
+                <div class="hidden sm:inline-block h-6 w-[1px] bg-slate-300 dark:bg-slate-700"></div>
+                <div>
+                    <h1 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase">Executive Performance Hub</h1>
+                </div>
+            </div>
+
+            <!-- Page Level Quick Anchor Navigation -->
+            <div class="flex flex-wrap items-center gap-4">
+                <nav class="flex space-x-1 bg-slate-100/80 dark:bg-brand-cardDark/80 p-1 rounded-2xl text-xs font-bold shadow-inner">
+                    <a href="#ops-snapshot" class="px-3.5 py-2 rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-blue dark:hover:text-white transition-all">1. Operations</a>
+                    <a href="#cx-metrics" class="px-3.5 py-2 rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-blue dark:hover:text-white transition-all">2. Experience</a>
+                    <a href="#ai-insights" class="px-3.5 py-2 rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand-blue dark:hover:text-white transition-all">3. AI Insights</a>
+                </nav>
+
+                <!--<div class="flex items-center space-x-2 bg-emerald-500/10 px-3.5 py-2 rounded-2xl border border-emerald-500/20 text-xs font-bold text-emerald-600 dark:text-emerald-400">-->
+                   <!-- <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>-->
+                    <!--<span>LIVE FEED</span>  remove sadj, more charts -->
+               <!-- </div>
+
+                <!-- Custom Dual Workspace Mode Toggle -->
+                <button id="theme-toggle" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-brand-cardDark dark:hover:bg-slate-800 transition-all border border-slate-200/50 dark:border-slate-800/80 text-slate-700 dark:text-slate-200 cursor-pointer flex items-center gap-2 text-xs font-bold shadow-sm" title="Toggle Workspace Theme">
+                    <span id="theme-icon-light" class="inline-block dark:hidden">🌙 Dark View</span>
+                    <span id="theme-icon-dark" class="hidden dark:inline-block">☀️ Light View</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= SECTION 1: GLOBAL OPERATIONS SNAPSHOT (TODAY) ================= -->
+        <section id="ops-snapshot" class="space-y-4 scroll-mt-24">
+            <div class="flex items-center justify-between border-l-4 border-brand-blue pl-3">
+                <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-200 tracking-wider uppercase">1. Global Operations Snapshot</h2>
+                <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">REALTIME TELEMETRY</span>
+            </div>
+
+            <!-- KPI Ribbon Columns utilizing the customized 3D refractive glowing cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
+                
+                <!-- Active Agents Online Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-blue to-brand-cyan"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Active Agents</span>
+                    <div class="my-1.5">
+                        <span id="val-active-agents" class="text-4xl font-extrabold text-brand-blue dark:text-brand-cyan tracking-tight">46</span>
+                    </div>
+                    <span class="text-[10px] text-emerald-500 font-semibold flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> Live Online
+                    </span>
+                </div>
+
+                <!-- Total Interactions Column containing the dynamic stacked distribution strip -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden col-span-1 sm:col-span-2 lg:col-span-1">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-brand-blue"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Total Interactions</span>
+                    <div class="my-1">
+                        <span id="val-total-interactions" class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">5,709</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex h-1.5 w-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                            <div id="bar-voice" class="bg-brand-blue" style="width: 62%" title="Voice"></div>
+                            <div id="bar-email" class="bg-brand-cyan" style="width: 18%" title="Email"></div>
+                            <div id="bar-chat" class="bg-emerald-500" style="width: 13%" title="Chat"></div>
+                            <div id="bar-sms" class="bg-amber-500" style="width: 7%" title="SMS"></div>
+                        </div>
+                        <div class="flex justify-between text-[8px] text-slate-400 dark:text-slate-500 font-bold">
+                            <span>Voice (<span id="val-voice-count">3.5k</span>)</span>
+                            <span>Chat (<span id="val-chat-count">742</span>)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Service Level Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Service Level</span>
+                    <div class="my-1.5">
+                        <span id="val-service-level" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">98.5%</span>
+                    </div>
+                    <span class="text-[10px] text-emerald-500 dark:text-emerald-400 font-bold">▲ +1.2% vs target</span>
+                </div>
+
+                <!-- Average Speed of Answer (ASA) -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-slate-300 dark:bg-slate-700"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Avg Speed Answer</span>
+                    <div class="my-1.5">
+                        <span id="val-asa" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">0:44</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold">MM:SS (Target 0:45)</span>
+                </div>
+
+                <!-- Occupancy Level Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-cyan to-indigo-500"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Occupancy</span>
+                    <div class="my-1.5">
+                        <span id="val-occupancy" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">90%</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">Workforce efficiency</span>
+                </div>
+
+                <!-- Work Adherence Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-rose-500"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Adherence</span>
+                    <div class="my-1.5">
+                        <span id="val-adherence" class="text-3xl font-extrabold text-rose-500 tracking-tight">81.1%</span>
+                    </div>
+                    <span class="text-[10px] text-rose-500 font-bold">▼ -2.4% vs target</span>
+                </div>
+
+                <!-- Client SLA Target Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[125px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-brand-cyan"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Client SLA</span>
+                    <div class="my-1.5">
+                        <span class="text-3xl font-extrabold text-emerald-500 dark:text-emerald-400 tracking-tight">100%</span>
+                    </div>
+                    <span class="text-[10px] text-emerald-500 dark:text-emerald-400 font-bold">Guaranteed Performance</span>
+                </div>
+            </div>
+
+            <!-- Double-column layout containing the hourly interactive graph and performance stats -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Daily Trend Line Diagram -->
+                <div class="card-3d p-6 rounded-3xl lg:col-span-7 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase">Interaction Volume Trend — Hourly (Today)</h3>
+                    </div>
+                    <div class="h-60 mt-4">
+                        <canvas id="hourlyTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Performance KPIs Stack -->
+                <div class="card-3d p-6 rounded-3xl lg:col-span-5 flex flex-col justify-between">
+                    <div class="mb-4">
+                        <h3 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase">Agent Performance Cluster</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Average Handle Time -->
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-800/50 flex flex-col justify-between min-h-[105px]">
+                            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Avg Handle Time</span>
+                            <span class="text-2xl font-extrabold text-slate-800 dark:text-slate-200">4:32</span>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-[9px] text-slate-400 dark:text-slate-500">Target: 5:00</span>
+                                <span class="text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2.5 py-0.5 rounded-full font-bold">Within target</span>
+                            </div>
+                        </div>
+
+                        <!-- After Call Work -->
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-800/50 flex flex-col justify-between min-h-[105px]">
+                            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Avg After-Call Work</span>
+                            <span class="text-2xl font-extrabold text-slate-800 dark:text-slate-200">1:08</span>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-[9px] text-slate-400 dark:text-slate-500">MM:SS</span>
+                                <span class="text-[9px] bg-brand-blue/10 text-brand-blue dark:text-brand-cyan px-2.5 py-0.5 rounded-full font-bold">Monitored</span>
+                            </div>
+                        </div>
+
+                        <!-- Calls Abandoned -->
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-800/50 flex flex-col justify-between min-h-[105px]">
+                            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Abandoned Calls</span>
+                            <span class="text-2xl font-extrabold text-rose-500">142</span>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-[9px] text-slate-400 dark:text-slate-500">1.5% of inbound</span>
+                                <span class="text-[9px] bg-rose-500/10 text-rose-500 px-2.5 py-0.5 rounded-full font-bold">▲ High</span>
+                            </div>
+                        </div>
+
+                        <!-- Queue Status -->
+                        <div class="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-2xl border border-slate-100 dark:border-slate-800/50 flex flex-col justify-between min-h-[105px]">
+                            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase">Calls in Queue Now</span>
+                            <span class="text-2xl font-extrabold text-amber-500">23</span>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-[9px] text-slate-400 dark:text-slate-500">Avg wait 0:52</span>
+                                <span class="text-[9px] bg-amber-500/10 text-amber-500 px-2.5 py-0.5 rounded-full font-bold">Monitoring</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: CUSTOMER EXPERIENCE METRICS ================= -->
+        <section id="cx-metrics" class="space-y-4 scroll-mt-24">
+            <div class="flex items-center justify-between border-l-4 border-brand-cyan pl-3">
+                <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-200 tracking-wider uppercase">2. Customer Experience Metrics</h2>
+                <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">HUMAN SENTIMENT & ANALYTICAL METRICS</span>
+            </div>
+
+            <!-- CX Metrics Visual Elements Rows -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                
+                <!-- CSAT Arc Gauge Container -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col items-center justify-between min-h-[160px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-brand-blue"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase self-start">CSAT</span>
+                    <div class="relative w-24 h-24 my-1 flex items-center justify-center">
+                        <canvas id="csatGaugeChart" class="absolute inset-0 w-full h-full"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pt-3">
+                            <span id="val-csat" class="text-2xl font-extrabold text-slate-900 dark:text-white">70%</span>
+                        </div>
+                    </div>
+                    <span class="text-[10px] text-emerald-500 font-bold">▲ +3 pts vs target</span>
+                </div>
+
+                <!-- NPS Card featuring integrated mini sparkline -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[160px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-brand-cyan"></div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">NPS</span>
+                        <span class="text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md font-extrabold">▲ +2 MoM</span>
+                    </div>
+                    <div class="my-1">
+                        <span id="val-nps" class="text-4xl font-extrabold text-brand-blue dark:text-brand-cyan tracking-tight">+5</span>
+                    </div>
+                    <div class="h-10 w-full">
+                        <canvas id="npsSparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- FCR Mini Ring Doughnut -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col items-center justify-between min-h-[160px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-indigo-500"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase self-start">FCR</span>
+                    <div class="relative w-24 h-24 my-1 flex items-center justify-center">
+                        <canvas id="fcrDoughnutChart" class="absolute inset-0 w-full h-full"></canvas>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="val-fcr" class="text-xl font-extrabold text-slate-900 dark:text-white">70%</span>
+                        </div>
+                    </div>
+                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold">First Contact</span>
+                </div>
+
+                <!-- Customer Effort Score Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[160px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-slate-400 dark:bg-slate-700"></div>
+                    <div class="flex justify-between items-start">
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">CES</span>
+                        <span class="text-[9px] bg-brand-blue/10 text-brand-blue dark:text-brand-cyan px-2 py-0.5 rounded-md font-bold">Low effort</span>
+                    </div>
+                    <div class="my-1">
+                        <span class="text-3xl font-extrabold text-slate-900 dark:text-white"><span id="val-ces">1.8</span> <span class="text-xs text-slate-400 dark:text-slate-500 font-normal">/ 5.0</span></span>
+                    </div>
+                    <div class="h-10 w-full">
+                        <canvas id="cesSparkline"></canvas>
+                    </div>
+                </div>
+
+                <!-- Escalation Rate Card with Sparkline -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[160px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-rose-500"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Escalation Rate</span>
+                    <div class="my-1">
+                        <span id="val-escalation" class="text-3xl font-extrabold text-rose-500">6%</span>
+                    </div>
+                    <div class="h-10 w-full">
+                        <canvas id="escalationSparkline"></canvas>
+                    </div>
+                    <span class="text-[9px] text-slate-400 dark:text-slate-500 font-bold truncate">Voice 42% | Chat 31%</span>
+                </div>
+
+                <!-- Repeat Contact Rate with Sparkline -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between min-h-[160px] relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-amber-500"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Repeat Contact</span>
+                    <div class="my-1">
+                        <span id="val-repeat" class="text-3xl font-extrabold text-amber-500">45%</span>
+                    </div>
+                    <div class="h-10 w-full">
+                        <canvas id="repeatSparkline"></canvas>
+                    </div>
+                    <span class="text-[9px] text-slate-400 dark:text-slate-500 font-bold truncate">Email 55% | Voice 33%</span>
+                </div>
+            </div>
+
+            <!-- Consolidating sentiment comparison lines and friction bars per channel -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- CSAT & NPS Historical Trend Chart -->
+                <div class="card-3d p-6 rounded-3xl">
+                    <h3 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase mb-4">CSAT & NPS Historical Trend — Last 8 Weeks</h3>
+                    <div class="h-60">
+                        <canvas id="sentimentTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Channel Friction Grouped Bar Chart -->
+                <div class="card-3d p-6 rounded-3xl">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase">Escalation & Repeat Contact Rate by Channel</h3>
+                        <div class="flex space-x-3 text-[9px] font-bold">
+                            <span class="text-rose-500">■ Escalation</span>
+                            <span class="text-amber-500">■ Repeat Contact</span>
+                        </div>
+                    </div>
+                    <div class="h-60">
+                        <canvas id="frictionChannelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 3: AI & AUTOMATION INSIGHTS (CXAi ENABLED) ================= -->
+        <section id="ai-insights" class="space-y-4 scroll-mt-24">
+            <div class="flex items-center justify-between border-l-4 border-brand-blue pl-3">
+                <div class="flex items-center space-x-2">
+                    <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-200 tracking-wider uppercase">3. AI & Automation Insights</h2>
+                    <span class="text-[8px] font-black bg-brand-blue text-white px-2.5 py-0.5 rounded-full uppercase tracking-widest">CXAi ENABLED</span>
+                </div>
+                <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500">ROI & SECURE WORKFLOWS</span>
+            </div>
+
+            <!-- AI Insights KPI Ribbon Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- AI Containment Rate Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-blue to-brand-cyan"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">AI Containment Rate</span>
+                    <div class="my-1.5">
+                        <span id="val-ai-containment" class="text-3xl font-extrabold text-brand-blue dark:text-brand-cyan tracking-tight">80.00%</span>
+                    </div>
+                    <div class="h-10 w-full mb-1">
+                        <canvas id="containmentSparkline"></canvas>
+                    </div>
+                    <span class="text-[10px] text-emerald-500 font-semibold">▲ Trending up</span>
+                </div>
+
+                <!-- AI Deflection Rate Card -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-cyan to-indigo-500"></div>
+                    <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">AI Deflection Rate</span>
+                    <div class="my-1.5">
+                        <span id="val-ai-deflection" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">35.00%</span>
+                    </div>
+                    <div class="h-10 w-full mb-1">
+                        <canvas id="deflectionSparkline"></canvas>
+                    </div>
+                    <span class="text-[10px] text-emerald-500 font-semibold">▲ +4.2% vs last week</span>
+                </div>
+
+                <!-- Agent Assist Usage -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-brand-blue"></div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Agent Assist Usage</span>
+                        <div class="my-1.5">
+                            <span id="val-agent-assist" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">43.00%</span>
+                        </div>
+                        <p class="text-[9px] text-slate-400 dark:text-slate-500 font-semibold">Percentage of handled interactions</p>
+                    </div>
+                    <span class="text-[9px] text-brand-blue bg-brand-blue/10 dark:text-brand-cyan dark:bg-brand-blue/20 py-1 px-3 rounded-full font-extrabold self-start mt-3">Human + AI</span>
+                </div>
+
+                <!-- Voice Biometrics Success -->
+                <div class="card-3d p-5 rounded-2xl flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase">Voice Biometrics Success</span>
+                        <div class="my-1.5">
+                            <span id="val-voice-biometrics" class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">99.00%</span>
+                        </div>
+                        <p class="text-[9px] text-slate-400 dark:text-slate-500 font-semibold">Identity verification rate</p>
+                    </div>
+                    <span class="text-[9px] text-emerald-600 bg-emerald-500/10 dark:text-emerald-400 dark:bg-emerald-500/20 py-1 px-3 rounded-full font-extrabold self-start mt-3">Secure</span>
+                </div>
+            </div>
+
+            <!-- Highlight segments including cost savings and automated reviews -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Fraud attempts segment -->
+                <div class="card-3d p-5 rounded-2xl flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/10 flex items-center justify-center text-rose-500 text-lg font-bold">
+                        🔍
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase block">Fraud Attempts Detected</span>
+                        <span id="val-fraud" class="text-2xl font-black text-rose-500">7</span>
+                    </div>
+                </div>
+
+                <!-- Quality Assurance Reviews -->
+                <div class="card-3d p-5 rounded-2xl flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-cyan/10 flex items-center justify-center text-brand-cyan text-lg font-bold">
+                        ✓
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-widest uppercase block">QA Auto Reviews</span>
+                        <span id="val-qa-reviews" class="text-2xl font-black text-slate-800 dark:text-slate-200">94</span>
+                    </div>
+                </div>
+
+                <!-- Gradient Glow Core Annualized ROI Card (Inspired by image_dc7f9d.jpg styling) -->
+                <div class="bg-gradient-to-r from-brand-blue to-indigo-700 p-5 rounded-2xl card-3d flex items-center justify-between text-white relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+                    <div>
+                        <span class="text-[10px] font-bold text-brand-cyan tracking-widest uppercase block mb-1">Estimated Savings — AI</span>
+                        <span id="val-savings" class="text-3xl font-black tracking-tight">$868.93M</span>
+                    </div>
+                    <span class="text-[9px] bg-white/20 border border-white/20 px-3 py-1.5 rounded-xl font-extrabold uppercase tracking-wider backdrop-blur-sm">Annualized Project.</span>
+                </div>
+            </div>
+
+            <!-- Showcases containment rates over time alongside channel assistance statistics -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- containment weekly line trend -->
+                <div class="card-3d p-6 rounded-3xl lg:col-span-7">
+                    <h3 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase block mb-4">AI Containment vs Deflection — Weekly Trend</h3>
+                    <div class="h-60">
+                        <canvas id="containmentTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Agent Assist Channels usage metric -->
+                <div class="card-3d p-6 rounded-3xl lg:col-span-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xs font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase block mb-1">Agent Assist Usage by Channel</h3>
+                        <p class="text-[9px] text-slate-400 dark:text-slate-500 font-semibold">Continuous automated suggestion levels</p>
+                    </div>
+                    <div class="h-44">
+                        <canvas id="assistChannelBarChart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center text-xs">
+                        <span class="text-slate-500 dark:text-slate-400 font-semibold">Avg Seconds Saved / Interaction:</span>
+                        <span class="font-extrabold text-brand-blue dark:text-brand-cyan bg-brand-blue/10 dark:bg-brand-blue/20 px-3 py-1 rounded-full">50s</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Power BI Embed Verification Footer -->
+        <footer class="bg-white/50 dark:bg-brand-cardDark/30 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-800/80 text-center text-[10px] font-black text-slate-400 dark:text-slate-500 tracking-widest uppercase">
+            Power BI — CXAi Executive Dashboard · 16:9 View
+        </footer>
+
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC & TELEMETRY ENGINE ================= -->
+    <script>
+        // Track visual chart entities globally for unified dynamic theme toggling
+        const activeCharts = {};
+
+        // Configuration setup for modular sparklines
+        const sparklineConfig = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: { x: { display: false }, y: { display: false } },
+            elements: { line: { borderWidth: 2.5, tension: 0.35 }, point: { radius: 0 } }
+        };
+
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        
+        // Modulates coordinates, text colors, grid grids, and axis styles dynamically
+        function updateChartColors(isDark) {
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : '#f1f5f9';
+            const labelColor = isDark ? '#64748b' : '#94a3b8';
+
+            Object.values(activeCharts).forEach(chart => {
+                if (chart.options.scales) {
+                    if (chart.options.scales.x) {
+                        if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
+                        if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = labelColor;
+                    }
+                    if (chart.options.scales.y) {
+                        if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;
+                        if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = labelColor;
+                    }
+                }
+                chart.update();
+            });
+        }
+
+        // Apply dark mode system states (Defaulting to Dark Mode)
+        if (!localStorage.getItem('color-theme')) {
+            localStorage.setItem('color-theme', 'dark');
+        }
+
+        if (localStorage.getItem('color-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const logo = document.getElementById('cxai-logo');
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                localStorage.setItem('color-theme', 'light');
+                logo.src = 'https://cxai.com/wp-content/uploads/2024/04/Colored-Logo-Mark-with-Text.png';
+                updateChartColors(false);
+            } else {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+                localStorage.setItem('color-theme', 'dark');
+                logo.src = 'https://cxai.com/wp-content/uploads/2024/04/White-Logo-Mark-with-Text-1.png';
+                updateChartColors(true);
+            }
+        });
+
+        window.onload = function() {
+            const isDarkModeActive = document.documentElement.classList.contains('dark');
+            const logo = document.getElementById('cxai-logo');
+            
+            // Set initial logo based on theme
+            if (isDarkModeActive) {
+                logo.src = 'https://cxai.com/wp-content/uploads/2024/04/White-Logo-Mark-with-Text-1.png';
+            } else {
+                logo.src = 'https://cxai.com/wp-content/uploads/2024/04/Colored-Logo-Mark-with-Text.png';
+            }
+
+            /* ================= SECTION 1 CHARTS ================= */
+            activeCharts.hourlyTrend = new Chart(document.getElementById('hourlyTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'],
+                    datasets: [{
+                        label: 'Interactions Today',
+                        data: [420, 850, 1100, 950, 1250, 780, 359],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#2563eb',
+                        pointBorderColor: '#ffffff',
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 9, weight: '600' } } },
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { font: { family: 'Plus Jakarta Sans', size: 9, weight: '600' } } }
+                    }
+                }
+            });
+
+            /* ================= SECTION 2 CHARTS ================= */
+            // CSAT Gauges & NPS Sparklines with reflective neon colors matching image_dc7f9d.jpg
+            activeCharts.csatGauge = new Chart(document.getElementById('csatGaugeChart'), {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [70, 30],
+                        backgroundColor: ['#2563eb', 'rgba(148, 163, 184, 0.2)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    cutout: '80%',
+                    rotation: -90,
+                    circumference: 180,
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                }
+            });
+
+            activeCharts.npsSpark = new Chart(document.getElementById('npsSparkline'), {
+                type: 'line',
+                data: { labels: [1,2,3,4,5], datasets: [{ data: [1, 2.5, 2, 4, 5], borderColor: '#06b6d4', fill: false }] },
+                options: sparklineConfig
+            });
+
+            activeCharts.fcr = new Chart(document.getElementById('fcrDoughnutChart'), {
+                type: 'doughnut',
+                data: { datasets: [{ data: [70, 30], backgroundColor: ['#2563eb', 'rgba(148, 163, 184, 0.2)'], borderWidth: 0 }] },
+                options: { cutout: '85%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+            });
+
+            activeCharts.cesSpark = new Chart(document.getElementById('cesSparkline'), {
+                type: 'line',
+                data: { labels: [1,2,3,4,5], datasets: [{ data: [2.5, 2.1, 2.0, 1.9, 1.8], borderColor: '#2563eb', fill: false }] },
+                options: sparklineConfig
+            });
+
+            activeCharts.escalationSpark = new Chart(document.getElementById('escalationSparkline'), {
+                type: 'line',
+                data: { labels: [1,2,3,4,5], datasets: [{ data: [8, 7, 9, 6.5, 6], borderColor: '#f43f5e', fill: false }] },
+                options: sparklineConfig
+            });
+
+            activeCharts.repeatSpark = new Chart(document.getElementById('repeatSparkline'), {
+                type: 'line',
+                data: { labels: [1,2,3,4,5], datasets: [{ data: [48, 46, 45, 47, 45], borderColor: '#f59e0b', fill: false }] },
+                options: sparklineConfig
+            });
+
+            activeCharts.sentimentTrend = new Chart(document.getElementById('sentimentTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
+                    datasets: [
+                        { label: 'CSAT', data: [64, 66, 65, 67, 67, 66, 68, 70], borderColor: '#2563eb', backgroundColor: '#2563eb', borderWidth: 2.5, tension: 0.2 },
+                        { label: 'NPS', data: [2, 3, 1, 4, 4, 5, 5, 6], borderColor: '#06b6d4', borderDash: [4, 4], backgroundColor: '#06b6d4', borderWidth: 2, tension: 0.2 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9, weight: '600' } } },
+                        y: { min: 0, max: 80, ticks: { font: { size: 9, weight: '600' }, stepSize: 20 } }
+                    }
+                }
+            });
+
+            activeCharts.frictionChannel = new Chart(document.getElementById('frictionChannelChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Voice', 'Email', 'Chat', 'SMS'],
+                    datasets: [
+                        { data: [42, 15, 31, 12], backgroundColor: '#f43f5e', barThickness: 14, borderRadius: 4 },
+                        { data: [33, 55, 28, 20], backgroundColor: '#f59e0b', barThickness: 14, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9, weight: '600' } } },
+                        y: { max: 60, ticks: { font: { size: 9, weight: '600' }, callback: value => value + '%' } }
+                    }
+                }
+            });
+
+            /* ================= SECTION 3 CHARTS ================= */
+            activeCharts.containmentSpark = new Chart(document.getElementById('containmentSparkline'), {
+                type: 'line',
+                data: { labels: [1,2,3,4,5], datasets: [{ data: [74, 76, 75, 78, 80], borderColor: '#2563eb', fill: false }] },
+                options: sparklineConfig
+            });
+
+            activeCharts.deflectionSpark = new Chart(document.getElementById('deflectionSparkline'), {
+                type: 'line',
+                data: { labels: [1,2,3,4,5], datasets: [{ data: [30, 31, 33, 32, 35], borderColor: '#06b6d4', fill: false }] },
+                options: sparklineConfig
+            });
+
+            activeCharts.containmentTrend = new Chart(document.getElementById('containmentTrendChart'), {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
+                    datasets: [
+                        { label: 'Containment', data: [75, 76, 76, 77, 78, 79, 79, 80], borderColor: '#2563eb', borderWidth: 3, tension: 0.1, pointRadius: 3 },
+                        { label: 'Deflection', data: [32, 33, 33, 34, 34, 35, 35, 36], borderColor: '#06b6d4', borderDash: [3, 3], borderWidth: 2, tension: 0.1, pointRadius: 3 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9, weight: '600' } } },
+                        y: { min: 30, max: 85, ticks: { font: { size: 9, weight: '600' }, stepSize: 10 } }
+                    }
+                }
+            });
+
+            activeCharts.assistChannel = new Chart(document.getElementById('assistChannelBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Voice', 'Email', 'Chat', 'SMS'],
+                    datasets: [{
+                        data: [55, 38, 48, 22],
+                        backgroundColor: ['#2563eb', '#06b6d4', '#10b981', '#f59e0b'],
+                        barThickness: 18,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9, weight: '600' } } },
+                        y: { max: 60, ticks: { font: { size: 8, weight: '600' }, stepSize: 20 } }
+                    }
+                }
+            });
+
+            updateChartColors(isDarkModeActive);
+
+            // Every 2 seconds, updates both visual numbers and corresponding chart indicators smoothly
+            setInterval(() => {
+                // Active Agents Online
+                const activeAgentsVal = Math.floor(43 + Math.random() * 7);
+                document.getElementById('val-active-agents').innerText = activeAgentsVal;
+
+                // Total Inbound Volume
+                const interactionsEl = document.getElementById('val-total-interactions');
+                if (interactionsEl) {
+                    let totalVal = parseInt(interactionsEl.innerText.replace(/,/g, ''));
+                    totalVal += Math.floor(1 + Math.random() * 3);
+                    interactionsEl.innerText = totalVal.toLocaleString();
+
+                    const voicePct = 60 + Math.floor(Math.random() * 4);
+                    const emailPct = 15 + Math.floor(Math.random() * 4);
+                    const chatPct = 11 + Math.floor(Math.random() * 3);
+                    const smsPct = 100 - (voicePct + emailPct + chatPct);
+
+                    document.getElementById('bar-voice').style.width = voicePct + '%';
+                    document.getElementById('bar-email').style.width = emailPct + '%';
+                    document.getElementById('bar-chat').style.width = chatPct + '%';
+                    document.getElementById('bar-sms').style.width = smsPct + '%';
+
+                    document.getElementById('val-voice-count').innerText = (Math.round(totalVal * (voicePct / 100))).toLocaleString();
+                    document.getElementById('val-chat-count').innerText = (Math.round(totalVal * (chatPct / 100))).toLocaleString();
+                }
+
+                // Service Level
+                document.getElementById('val-service-level').innerText = (97.8 + Math.random() * 1.4).toFixed(1) + '%';
+
+                // Speed of Answer (ASA)
+                const secs = Math.floor(38 + Math.random() * 10);
+                document.getElementById('val-asa').innerText = `0:${secs < 10 ? '0' : ''}${secs}`;
+
+                // Workforce occupancy level
+                document.getElementById('val-occupancy').innerText = Math.floor(88 + Math.random() * 5) + '%';
+                document.getElementById('val-adherence').innerText = (80.1 + Math.random() * 2.2).toFixed(1) + '%';
+
+                // Customer Satisfaction (CSAT)
+                const csatVal = Math.floor(68 + Math.random() * 5);
+                document.getElementById('val-csat').innerText = csatVal + '%';
+                activeCharts.csatGauge.data.datasets[0].data = [csatVal, 100 - csatVal];
+                activeCharts.csatGauge.update('none');
+
+                // Net Promoter Score (NPS)
+                const npsVal = Math.floor(3 + Math.random() * 5);
+                document.getElementById('val-nps').innerText = `+${npsVal}`;
+                activeCharts.npsSpark.data.datasets[0].data.shift();
+                activeCharts.npsSpark.data.datasets[0].data.push(npsVal);
+                activeCharts.npsSpark.update('none');
+
+                // First Contact Resolution (FCR)
+                const fcrVal = Math.floor(68 + Math.random() * 5);
+                document.getElementById('val-fcr').innerText = fcrVal + '%';
+                activeCharts.fcr.data.datasets[0].data = [fcrVal, 100 - fcrVal];
+                activeCharts.fcr.update('none');
+
+                // Customer Effort Score (CES)
+                const cesVal = (1.6 + Math.random() * 0.4).toFixed(1);
+                document.getElementById('val-ces').innerText = cesVal;
+                activeCharts.cesSpark.data.datasets[0].data.shift();
+                activeCharts.cesSpark.data.datasets[0].data.push(parseFloat(cesVal));
+                activeCharts.cesSpark.update('none');
+
+                // Escalation and Repeat rates
+                document.getElementById('val-escalation').innerText = Math.floor(5 + Math.random() * 3) + '%';
+                document.getElementById('val-repeat').innerText = Math.floor(42 + Math.random() * 6) + '%';
+
+                // AI Containment
+                const contVal = (78.5 + Math.random() * 3).toFixed(2);
+                document.getElementById('val-ai-containment').innerText = contVal + '%';
+                activeCharts.containmentSpark.data.datasets[0].data.shift();
+                activeCharts.containmentSpark.data.datasets[0].data.push(parseFloat(contVal));
+                activeCharts.containmentSpark.update('none');
+
+                // AI Deflection
+                const deflVal = (33.2 + Math.random() * 3.1).toFixed(2);
+                document.getElementById('val-ai-deflection').innerText = deflVal + '%';
+                activeCharts.deflectionSpark.data.datasets[0].data.shift();
+                activeCharts.deflectionSpark.data.datasets[0].data.push(parseFloat(deflVal));
+                activeCharts.deflectionSpark.update('none');
+
+                // Assist and Biometrics
+                document.getElementById('val-agent-assist').innerText = (41.5 + Math.random() * 3.2).toFixed(2) + '%';
+                document.getElementById('val-voice-biometrics').innerText = (98.5 + Math.random() * 1.4).toFixed(2) + '%';
+
+                // Fraud attempts
+                if (Math.random() > 0.85) {
+                    document.getElementById('val-fraud').innerText = Math.floor(5 + Math.random() * 5);
+                }
+
+                // QA Reviews incrementor
+                if (Math.random() > 0.6) {
+                    const reviewsEl = document.getElementById('val-qa-reviews');
+                    reviewsEl.innerText = parseInt(reviewsEl.innerText) + 1;
+                }
+
+                // Cumulative ROI savings metric
+                const savingsEl = document.getElementById('val-savings');
+                let currentSavings = parseFloat(savingsEl.innerText.replace(/[^0-9.]/g, ''));
+                currentSavings += 0.01;
+                savingsEl.innerText = '$' + currentSavings.toFixed(2) + 'M';
+
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
